@@ -31,6 +31,15 @@ Port 5001 is used because macOS AirPlay often occupies 5000.
 | 415 | Content-Type is not `application/json` |
 | 500 | Server error (no internal details are returned) |
 
+`GET /api/patients/<patient_id>/logs` returns that patient's logs, oldest
+first:
+
+    {"patient_id": "p001", "count": 1, "logs": [{"id": 1, "patient_id": "p001",
+     "description": "Headache", "severity": 6,
+     "logged_at": "2026-12-13T11:39:44.877337Z"}]}
+
+A patient with no entries gets an empty list. An invalid ID gets 400.
+
 Rules: description is 1-1000 characters and not blank; severity is a whole
 number from 1 to 10 (`"5"`, `5.5` and `true` are rejected); patient ID is
 1-64 letters, digits, `-` or `_`. The server sets the timestamp.
@@ -49,5 +58,5 @@ this must not hold real patient data.
 ## AI usage
 
 - Claude (Anthropic): wrote the first version of the data model, input validation,
-  submit API, their tests and this README.
+  submit and list APIs, their tests and this README.
 - What I verified or changed: _to be filled in by me_

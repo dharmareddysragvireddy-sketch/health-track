@@ -14,6 +14,13 @@ def get_conn():
     return g.conn
 
 
+@bp.after_request
+def no_caching(response):
+    # Health data should not be kept in browser or proxy caches.
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 def error_response(message, status, details=None):
     body = {"error": message}
     if details:
@@ -21,12 +28,22 @@ def error_response(message, status, details=None):
     return jsonify(body), status
 
 
+INVALID_PATIENT_ID = "Patient ID must be 1-64 letters, digits, hyphens or underscores."
+
+
+@bp.get("/patients/<patient_id>/logs")
+def list_logs(patient_id):
+    if not is_valid_patient_id(patient_id):
+        return error_response(INVALID_PATIENT_ID, 400)
+    # A patient with no entries gets an empty list, not an error.
+    logs = db.get_logs(get_conn(), patient_id)
+    return jsonify({"patient_id": patient_id, "count": len(logs), "logs": logs})
+
+
 @bp.post("/patients/<patient_id>/logs")
 def create_log(patient_id):
     if not is_valid_patient_id(patient_id):
-        return error_response(
-            "Patient ID must be 1-64 letters, digits, hyphens or underscores.", 400
-        )
+        return error_response(INVALID_PATIENT_ID, 400)
     if not request.is_json:
         return error_response("Content-Type must be application/json.", 415)
 

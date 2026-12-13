@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 import pytest
 
 from healthtrack import create_app, db
@@ -114,3 +116,52 @@ def test_server_errors_do_not_leak_details(client, monkeypatch):
 
     assert response.status_code == 500
     assert "secret" not in response.get_data(as_text=True)
+
+
+def test_returns_five_logs_oldest_first(client):
+    for number in range(1, 6):
+        client.post(URL, json={"description": f"entry {number}", "severity": number})
+
+    response = client.get(URL)
+
+    assert response.status_code == 200
+    assert response.json["count"] == 5
+    times = [log["logged_at"] for log in response.json["logs"]]
+    assert times == sorted(times)
+    assert len(set(times)) == 5
+
+
+def test_sorting_uses_timestamp_not_insert_order(app, client):
+    conn = db.connect(app.config["DATABASE"])
+    for day in (3, 1, 2):
+        moment = datetime(2026, 12, day, tzinfo=timezone.utc)
+        db.add_log(conn, "p001", f"day {day}", 5, moment)
+    conn.close()
+
+    logs = client.get(URL).json["logs"]
+
+    assert [log["description"] for log in logs] == ["day 1", "day 2", "day 3"]
+
+
+def test_only_the_requested_patient_is_returned(client):
+    client.post(URL, json={"description": "mine", "severity": 2})
+    client.post("/api/patients/p002/logs", json={"description": "other", "severity": 2})
+
+    logs = client.get(URL).json["logs"]
+
+    assert [log["description"] for log in logs] == ["mine"]
+
+
+def test_unknown_patient_gets_an_empty_list(client):
+    response = client.get("/api/patients/nobody/logs")
+
+    assert response.status_code == 200
+    assert response.json == {"patient_id": "nobody", "count": 0, "logs": []}
+
+
+def test_listing_rejects_a_bad_patient_id(client):
+    assert client.get("/api/patients/a b/logs").status_code == 400
+
+
+def test_health_data_is_not_cached(client):
+    assert client.get(URL).headers["Cache-Control"] == "no-store"
