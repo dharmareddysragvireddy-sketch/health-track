@@ -52,7 +52,7 @@ JavaScript has no automated tests in this repository.
 
 Save an entry:
 
-    curl -i -X POST http://127.0.0.1:5001/api/patients/p001/logs \\
+    curl -i -X POST http://127.0.0.1:5001/api/patients/p001/logs \
       -H "Content-Type: application/json" \\
       -d '{"description":"Headache","severity":6}'
 
