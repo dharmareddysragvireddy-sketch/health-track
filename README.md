@@ -9,13 +9,45 @@ Patients log symptoms and review them over time to share with their doctor.
     pip install -r requirements.txt
     python -m pytest
 
+On macOS use `python3` to create the virtual environment.
+
+## Run
+
+    python -m flask --app healthtrack run --port 5001
+
+Port 5001 is used because macOS AirPlay often occupies 5000.
+
+## API
+
+`POST /api/patients/<patient_id>/logs` with a JSON body:
+
+    {"description": "Headache", "severity": 6}
+
+| Status | Meaning |
+|---|---|
+| 201 | Saved; returns a message and the stored log |
+| 400 | Invalid patient ID, JSON, description or severity |
+| 413 | Request larger than 16 KB |
+| 415 | Content-Type is not `application/json` |
+| 500 | Server error (no internal details are returned) |
+
+Rules: description is 1-1000 characters and not blank; severity is a whole
+number from 1 to 10 (`"5"`, `5.5` and `true` are rejected); patient ID is
+1-64 letters, digits, `-` or `_`. The server sets the timestamp.
+
 ## Key decisions
 
 - **SQLite**: no server to install, enough for a single-instance demo.
 - **UTC timestamps in one fixed text format**: text order equals time order.
 - **CHECK constraints**: the database rejects bad data even if app code has a bug.
 
+## Known limitation
+
+There is no login. Anyone who knows a patient ID can act as that patient, so
+this must not hold real patient data.
+
 ## AI usage
 
-- Claude (Anthropic): wrote the first version of the data model and its tests.
+- Claude (Anthropic): wrote the first version of the data model, input validation,
+  submit API, their tests and this README.
 - What I verified or changed: _to be filled in by me_
