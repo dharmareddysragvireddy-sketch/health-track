@@ -22,6 +22,19 @@ def create_app(database=None):
 
     app.register_blueprint(bp)
 
+    @app.get("/")
+    def index():
+        return app.send_static_file("index.html")
+
+    @app.after_request
+    def security_headers(response):
+        # Only load scripts and styles from this app, and refuse to be framed.
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+        )
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
     @app.teardown_appcontext
     def close_connection(_error):
         conn = g.pop("conn", None)

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HealthTrack</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>HealthTrack</h1>
+    <p class="intro">Record your symptoms and show the history to your doctor.</p>
+
+    <form id="patient-form" class="card" novalidate>
+      <label for="patient-id">Patient ID</label>
+      <div class="row">
+        <input id="patient-id" autocomplete="off" maxlength="64" placeholder="e.g. p001">
+        <button id="open-button" type="submit">Open</button>
+      </div>
+      <p id="patient-error" class="message error" role="alert"></p>
+    </form>
+
+    <div id="records" hidden>
+      <form id="entry-form" class="card" novalidate>
+        <h2>New entry</h2>
+
+        <label for="description">What are you feeling?</label>
+        <textarea id="description" rows="3" maxlength="1000"></textarea>
+        <p id="description-error" class="message error"></p>
+
+        <label for="severity">Severity (1 = mild, 10 = worst)</label>
+        <input id="severity" type="number" min="1" max="10" step="1">
+        <p id="severity-error" class="message error"></p>
+
+        <button id="save-button" type="submit">Save entry</button>
+        <p id="form-status" class="message" role="status"></p>
+      </form>
+
+      <section class="card">
+        <div class="row between">
+          <h2 id="table-title">Your entries</h2>
+          <button id="reload-button" type="button">Reload</button>
+        </div>
+        <p id="table-status" class="message" role="status"></p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th>Date and time</th><th>Symptom</th><th>Severity</th></tr>
+            </thead>
+            <tbody id="log-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

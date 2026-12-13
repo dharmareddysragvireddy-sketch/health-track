@@ -165,3 +165,13 @@ def test_listing_rejects_a_bad_patient_id(client):
 
 def test_health_data_is_not_cached(client):
     assert client.get(URL).headers["Cache-Control"] == "no-store"
+
+
+@pytest.mark.parametrize("path", ["/", "/static/app.js", "/static/styles.css"])
+def test_front_end_is_served_with_security_headers(client, path):
+    response = client.get(path)
+
+    assert response.status_code == 200
+    assert "default-src 'self'" in response.headers["Content-Security-Policy"]
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    response.close()

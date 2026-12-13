@@ -17,6 +17,14 @@ On macOS use `python3` to create the virtual environment.
 
 Port 5001 is used because macOS AirPlay often occupies 5000.
 
+## Using the web page
+
+Open http://127.0.0.1:5001, enter a patient ID (for example `p001`) and press
+Open. Entries are listed oldest first, so the newest is at the bottom.
+
+To see the error handling, stop the server with Ctrl+C and press "Save entry".
+The page explains the failure and keeps what you typed.
+
 ## API
 
 `POST /api/patients/<patient_id>/logs` with a JSON body:
@@ -46,6 +54,8 @@ number from 1 to 10 (`"5"`, `5.5` and `true` are rejected); patient ID is
 
 ## Key decisions
 
+- **Plain HTML, CSS and JavaScript**: no build step; the page is small.
+- **Validation on the server only**: one set of rules; the page shows its messages.
 - **SQLite**: no server to install, enough for a single-instance demo.
 - **UTC timestamps in one fixed text format**: text order equals time order.
 - **CHECK constraints**: the database rejects bad data even if app code has a bug.
@@ -58,5 +68,5 @@ this must not hold real patient data.
 ## AI usage
 
 - Claude (Anthropic): wrote the first version of the data model, input validation,
-  submit and list APIs, their tests and this README.
+  submit and list APIs, the web page, their tests and this README.
 - What I verified or changed: _to be filled in by me_
