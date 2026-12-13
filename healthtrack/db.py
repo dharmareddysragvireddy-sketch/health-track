@@ -63,11 +63,12 @@ def add_log(conn, patient_id, description, severity, logged_at=None):
     return dict(row)
 
 
-def get_logs(conn, patient_id):
-    """Return one patient's logs, oldest first."""
+def get_logs(conn, patient_id, since=None):
+    """Return one patient's logs, oldest first, optionally from a given time."""
+    start = format_timestamp(since) if since else ""  # "" sorts before any time
     rows = conn.execute(
-        "SELECT * FROM symptom_logs WHERE patient_id = ? "
+        "SELECT * FROM symptom_logs WHERE patient_id = ? AND logged_at >= ? "
         "ORDER BY logged_at ASC, id ASC",
-        (patient_id,),
+        (patient_id, start),
     ).fetchall()
     return [dict(row) for row in rows]

@@ -68,8 +68,7 @@ function renderRows(logs) {
   show("table-status", logs.length ? "" : "No entries yet.");
 }
 
-async function loadLogs() {
-  const thisLoad = ++latestLoad;
+async function loadLogs(thisLoad) {
   show("table-status", "Loading...");
   try {
     const data = await api(logsUrl(currentPatient));
@@ -81,6 +80,55 @@ async function loadLogs() {
   }
 }
 
+let trendDays = [];
+
+function clearTrend() {
+  trendDays = [];
+  for (const id of ["trend-chart", "trend-rows"]) $(id).replaceChildren();
+  for (const id of ["trend-summary", "trend-status", "trend-readout"]) show(id, "");
+}
+
+function renderTrend(data) {
+  clearTrend();
+  if (!data.count) {
+    show("trend-status", "No entries in the last 30 days.");
+    return;
+  }
+  trendDays = data.days;
+  show("trend-summary", `Overall average ${data.average_severity} from ${data.count} ${data.count === 1 ? "entry" : "entries"}. Gaps are days with no entries.`);
+  drawTrend($("trend-chart"), $("trend-readout"), trendDays);
+
+  for (const day of data.days.filter((d) => d.count)) {
+    const row = $("trend-rows").insertRow();
+    for (const value of [formatDay(day.date), day.average_severity, day.count]) {
+      row.insertCell().textContent = value;
+    }
+  }
+}
+
+async function loadTrend(thisLoad) {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  try {
+    const url = `/api/patients/${encodeURIComponent(currentPatient)}/trend`;
+    const data = await api(`${url}?tz=${encodeURIComponent(timezone)}`);
+    if (thisLoad === latestLoad) renderTrend(data);
+  } catch (error) {
+    if (thisLoad === latestLoad) {
+      show("trend-status", `${error.message} The chart may be out of date.`, "error");
+    }
+  }
+}
+
+// The table and chart load separately, so one failing does not hide the other.
+function refresh() {
+  const thisLoad = ++latestLoad;
+  return Promise.all([loadLogs(thisLoad), loadTrend(thisLoad)]);
+}
+
+window.addEventListener("resize", () => {
+  if (trendDays.length) drawTrend($("trend-chart"), $("trend-readout"), trendDays);
+});
+
 function closeRecords() {
   currentPatient = "";
   latestLoad++;
@@ -88,6 +136,7 @@ function closeRecords() {
   $("entry-form").reset(); // never carry one patient's text over to another
   $("log-rows").replaceChildren();
   clearFormMessages();
+  clearTrend();
 }
 
 // Editing the ID hides the old records, so nothing is saved to the wrong patient.
@@ -105,10 +154,10 @@ $("patient-form").addEventListener("submit", (event) => {
   currentPatient = patient;
   $("table-title").textContent = `Entries for ${patient}`;
   $("records").hidden = false;
-  loadLogs();
+  refresh();
 });
 
-$("reload-button").addEventListener("click", loadLogs);
+$("reload-button").addEventListener("click", refresh);
 
 function setSaving(saving) {
   // Blocks double submits and switching patient in the middle of a save.
@@ -148,5 +197,5 @@ $("entry-form").addEventListener("submit", async (event) => {
 
   $("entry-form").reset();
   show("form-status", "Entry saved.", "success");
-  await loadLogs();
+  await refresh();
 });

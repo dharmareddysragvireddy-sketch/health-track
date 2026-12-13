@@ -4,6 +4,7 @@
   --accent: light-dark(#0b6e69, #2a9d96);
   --error: light-dark(#b3261e, #ffb4ab);
   --success: light-dark(#1b6b2f, #8fdc9f);
+  --series: light-dark(#2a78d6, #3987e5);
 }
 
 * { box-sizing: border-box; }
@@ -36,3 +37,12 @@ button:disabled { opacity: 0.6; cursor: wait; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
 td:nth-child(2) { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#trend-chart svg { display: block; max-width: 100%; touch-action: pan-y; }
+#trend-chart text { fill: currentColor; opacity: 0.75; font-size: 12px; }
+.grid { stroke: var(--border); stroke-width: 1; }
+.trend-line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dot { fill: var(--series); stroke: Canvas; stroke-width: 2; }
+.crosshair { stroke: currentColor; stroke-width: 1; opacity: 0.35; }
+.readout { font-weight: 600; }
+summary { cursor: pointer; margin-top: 8px; }

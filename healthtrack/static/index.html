@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HealthTrack</title>
   <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/chart.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
 <body>
@@ -36,6 +37,21 @@
         <button id="save-button" type="submit">Save entry</button>
         <p id="form-status" class="message" role="status"></p>
       </form>
+
+      <section class="card">
+        <h2>Average severity, last 30 days</h2>
+        <p id="trend-summary" class="message"></p>
+        <p id="trend-status" class="message" role="status"></p>
+        <p id="trend-readout" class="message readout"></p>
+        <div id="trend-chart"></div>
+        <details>
+          <summary>Daily averages as a table</summary>
+          <table>
+            <thead><tr><th>Date</th><th>Average</th><th>Entries</th></tr></thead>
+            <tbody id="trend-rows"></tbody>
+          </table>
+        </details>
+      </section>
 
       <section class="card">
         <div class="row between">

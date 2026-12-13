@@ -25,6 +25,17 @@ Open. Entries are listed oldest first, so the newest is at the bottom.
 To see the error handling, stop the server with Ctrl+C and press "Save entry".
 The page explains the failure and keeps what you typed.
 
+## Severity trend chart
+
+The page shows the average severity per day for the last 30 days, using your
+browser's timezone. Days with no entries are left as gaps.
+
+To see it with sample data, run this once, then open patient `demo`:
+
+    python seed_demo.py
+
+The sample data is made up.
+
 ## API
 
 `POST /api/patients/<patient_id>/logs` with a JSON body:
@@ -48,6 +59,10 @@ first:
 
 A patient with no entries gets an empty list. An invalid ID gets 400.
 
+`GET /api/patients/<patient_id>/trend?tz=Asia/Kolkata` returns `count`,
+`average_severity` and 30 `days`, each with `date`, `count` and
+`average_severity` (`null` when there are no entries). `tz` defaults to UTC.
+
 Rules: description is 1-1000 characters and not blank; severity is a whole
 number from 1 to 10 (`"5"`, `5.5` and `true` are rejected); patient ID is
 1-64 letters, digits, `-` or `_`. The server sets the timestamp.
@@ -56,6 +71,8 @@ number from 1 to 10 (`"5"`, `5.5` and `true` are rejected); patient ID is
 
 - **Plain HTML, CSS and JavaScript**: no build step; the page is small.
 - **Validation on the server only**: one set of rules; the page shows its messages.
+- **Chart drawn as SVG by hand**: no third-party script, so the content
+  security policy can stay strict.
 - **SQLite**: no server to install, enough for a single-instance demo.
 - **UTC timestamps in one fixed text format**: text order equals time order.
 - **CHECK constraints**: the database rejects bad data even if app code has a bug.
@@ -68,5 +85,5 @@ this must not hold real patient data.
 ## AI usage
 
 - Claude (Anthropic): wrote the first version of the data model, input validation,
-  submit and list APIs, the web page, their tests and this README.
+  submit and list APIs, the web page and chart, sample data script, their tests and this README.
 - What I verified or changed: _to be filled in by me_

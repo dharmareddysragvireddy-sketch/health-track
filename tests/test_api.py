@@ -167,7 +167,7 @@ def test_health_data_is_not_cached(client):
     assert client.get(URL).headers["Cache-Control"] == "no-store"
 
 
-@pytest.mark.parametrize("path", ["/", "/static/app.js", "/static/styles.css"])
+@pytest.mark.parametrize("path", ["/", "/static/app.js", "/static/chart.js", "/static/styles.css"])
 def test_front_end_is_served_with_security_headers(client, path):
     response = client.get(path)
 

@@ -1,7 +1,10 @@
 """HTTP routes for symptom logs."""
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from flask import Blueprint, current_app, g, jsonify, request
 
-from . import db
+from . import db, trend
 from .validation import is_valid_patient_id, validate_log
 
 bp = Blueprint("api", __name__, url_prefix="/api")
@@ -38,6 +41,23 @@ def list_logs(patient_id):
     # A patient with no entries gets an empty list, not an error.
     logs = db.get_logs(get_conn(), patient_id)
     return jsonify({"patient_id": patient_id, "count": len(logs), "logs": logs})
+
+
+@bp.get("/patients/<patient_id>/trend")
+def severity_trend(patient_id):
+    if not is_valid_patient_id(patient_id):
+        return error_response(INVALID_PATIENT_ID, 400)
+
+    name = request.args.get("tz", "UTC")
+    try:
+        tz = ZoneInfo(name)
+    except (KeyError, ValueError, OSError):  # unknown or malformed name
+        return error_response("Unknown timezone.", 400)
+
+    today = datetime.now(tz).date()
+    logs = db.get_logs(get_conn(), patient_id, since=trend.window_start(today, tz))
+    summary = trend.summarise(logs, today, tz)
+    return jsonify({"patient_id": patient_id, "timezone": name, **summary})
 
 
 @bp.post("/patients/<patient_id>/logs")
